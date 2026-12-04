@@ -69,7 +69,6 @@ app.get('/api/archive', async (req, res) => {
   names = names.filter((n) => typeof n === 'string' && n.length > 0);
   if (names.length === 0) return res.status(400).json({ error: 'Не выбраны файлы' });
 
-  // ВАЖНО: все проверки — ДО archive.pipe(res)
   const prepared = [];
   for (const name of names) {
     const full = safeJoin(FILES_DIR, name);

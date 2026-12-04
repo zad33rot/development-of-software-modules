@@ -1,5 +1,4 @@
 const archiverModule = require('archiver');
-// Эта конструкция заставит его работать, как бы криво он ни экспортировался
 const archiver = typeof archiverModule === 'function' 
   ? archiverModule 
   : (archiverModule.default || archiverModule.Archiver || archiverModule);

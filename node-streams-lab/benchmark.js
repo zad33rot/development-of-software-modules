@@ -8,11 +8,10 @@ const BIG_LOG = path.join(TMP, 'big.log');
 const BUFFER_GZ = path.join(TMP, 'big-buffer.gz');
 const STREAM_GZ = path.join(TMP, 'big-stream.gz');
 
-const TARGET_SIZE = 50 * 1024 * 1024; // 50 МБ
+const TARGET_SIZE = 50 * 1024 * 1024;
 
 const rss = () => +(process.memoryUsage().rss / 1024 / 1024).toFixed(2);
 
-// Генерация big.log с учётом backpressure (событие drain)
 async function generateBigFile() {
   await fs.promises.mkdir(TMP, { recursive: true });
   return new Promise((resolve, reject) => {
@@ -46,9 +45,9 @@ async function generateBigFile() {
 async function compressBuffered() {
   const before = rss();
   const t0 = Date.now();
-  const data = await fs.promises.readFile(BIG_LOG); // весь файл в память
+  const data = await fs.promises.readFile(BIG_LOG);
   const afterRead = rss();
-  const gz = zlib.gzipSync(data);                   // синхронно жмём весь буфер
+  const gz = zlib.gzipSync(data);
   const afterGzip = rss();
   await fs.promises.writeFile(BUFFER_GZ, gz);
   const elapsed = Date.now() - t0;

@@ -11,7 +11,7 @@ const MIME = {
   '.m4a': 'audio/mp4',
 };
 
-const CHUNK_SIZE = 1024 * 1024; // 1 МБ, если end не задан
+const CHUNK_SIZE = 1024 * 1024;
 
 async function streamMedia(req, res, filePath, stat) {
   const fileSize = stat.size;
@@ -35,7 +35,7 @@ async function streamMedia(req, res, filePath, stat) {
       return;
     }
 
-    const contentLength = end - start + 1; // включительно!
+    const contentLength = end - start + 1;
 
     res.writeHead(206, {
       'Content-Range': `bytes ${start}-${end}/${fileSize}`,
@@ -51,12 +51,10 @@ async function streamMedia(req, res, filePath, stat) {
       if (err.code !== 'ERR_STREAM_PREMATURE_CLOSE') {
         console.error('media stream error:', err.message);
       }
-      // pipeline сам уничтожит поток чтения при обрыве клиента
     }
     return;
   }
 
-  // Весь файл
   res.writeHead(200, {
     'Accept-Ranges': 'bytes',
     'Content-Length': fileSize,
