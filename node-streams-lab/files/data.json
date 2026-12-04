@@ -1,0 +1,42 @@
+{
+  "project": "node-streams-lab",
+  "description": "Тестовые данные для проверки потоковой архивации",
+  "generated_at": "2026-12-04T12:00:00Z",
+  "users": [
+    {
+      "id": 1,
+      "name": "Иван Иванов",
+      "email": "ivan@example.com",
+      "role": "admin",
+      "active": true
+    },
+    {
+      "id": 2,
+      "name": "Мария Петрова",
+      "email": "maria@example.com",
+      "role": "editor",
+      "active": true
+    },
+    {
+      "id": 3,
+      "name": "Алексей Смирнов",
+      "email": "alex@example.com",
+      "role": "viewer",
+      "active": false
+    }
+  ],
+  "settings": {
+    "theme": "dark",
+    "language": "ru",
+    "notifications": {
+      "email": true,
+      "push": false
+    }
+  },
+  "tags": ["nodejs", "streams", "http-range", "archiver", "backend"],
+  "stats": {
+    "total_users": 3,
+    "active_users": 2,
+    "version": "1.0.4"
+  }
+}
