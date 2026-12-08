@@ -1,0 +1,4 @@
+node_modules/
+fonts/
+*.log
+.DS_Store   
