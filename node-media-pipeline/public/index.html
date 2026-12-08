@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Безопасная загрузка изображений</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+         margin: 0 auto; max-width: 1080px; padding: 24px; line-height: 1.5; }
+  h1 { font-size: 1.5rem; }
+  form { display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+         padding: 16px; border: 1px solid #8884; border-radius: 12px; }
+  input[type="text"] { flex: 1 1 240px; padding: 8px 10px; border: 1px solid #8886;
+         border-radius: 8px; font: inherit; }
+  input[type="range"] { vertical-align: middle; }
+  button { padding: 8px 16px; border: 1px solid #8886; border-radius: 8px;
+           font: inherit; cursor: pointer; background: #2563eb; color: #fff; border: none; }
+  button:disabled { opacity: .55; cursor: default; }
+  .error { margin-top: 12px; padding: 12px 14px; border-radius: 10px;
+           background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .status { margin-top: 8px; color: #2563eb; min-height: 1.2em; }
+  #gallery { display: grid; gap: 16px; margin-top: 24px;
+             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .card { border: 1px solid #8884; border-radius: 12px; overflow: hidden;
+          display: flex; flex-direction: column; }
+  .card img { width: 100%; height: 200px; object-fit: cover; display: block; background: #8882; }
+  .meta { padding: 10px 12px; font-size: .875rem; display: grid; gap: 4px; flex: 1; }
+  .meta .row { display: flex; justify-content: space-between; gap: 8px; }
+  .meta .row span:first-child { opacity: .7; }
+  .actions { display: flex; gap: 8px; padding: 0 12px 12px; }
+  .actions a, .actions button { flex: 1; text-align: center; padding: 6px 10px;
+       border-radius: 8px; font-size: .85rem; text-decoration: none; }
+  .actions a { background: #e5e7eb; color: #111; }
+  .actions button { background: #dc2626; color: #fff; border: none; }
+  .empty { opacity: .6; font-style: italic; }
+</style>
+</head>
+<body>
+
+<h1>Безопасная загрузка изображений</h1>
+
+<form id="uploadForm">
+  <input type="file" id="image" name="image" required
+         accept="image/jpeg,image/png,image/webp">
+  <input type="text" id="watermark" name="watermark" maxlength="30"
+         placeholder="Текст водяного знака (до 30 символов)">
+  <label>
+    Качество WebP:
+    <input type="range" id="quality" name="quality" min="30" max="95" value="80">
+    <output id="qualityOut">80</output>
+  </label>
+  <button type="submit" id="submitBtn">Загрузить</button>
+</form>
+
+<div id="error" class="error" hidden></div>
+<div id="status" class="status"></div>
+
+<h2>Галерея</h2>
+<div id="gallery"><p class="empty">Пока ничего не загружено.</p></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const form       = document.getElementById('uploadForm');
+  const fileInput  = document.getElementById('image');
+  const wmInput    = document.getElementById('watermark');
+  const qualityEl  = document.getElementById('quality');
+  const qualityOut = document.getElementById('qualityOut');
+  const submitBtn  = document.getElementById('submitBtn');
+  const errorBox   = document.getElementById('error');
+  const statusBox  = document.getElementById('status');
+  const galleryEl  = document.getElementById('gallery');
+
+  qualityEl.addEventListener('input', () => {
+    qualityOut.textContent = qualityEl.value;
+  });
+
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.hidden = false;
+  }
+  function clearError() {
+    errorBox.hidden = true;
+    errorBox.textContent = '';
+  }
+  function setStatus(text) { statusBox.textContent = text || ''; }
+
+  function formatBytes(bytes) {
+    if (!Number.isFinite(bytes)) return '—';
+    if (bytes < 1024) return bytes + ' Б';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' КБ';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' МБ';
+  }
+
+  function formatSavings(value) {
+    if (!Number.isFinite(value)) return '—';
+    const sign = value >= 0 ? '−' : '+';
+    return sign + Math.abs(value).toFixed(1) + '%';
+  }
+
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearError();
+    setStatus('');
+
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) { showError('Выберите файл для загрузки.'); return; }
+
+    const formData = new FormData();
+    formData.append('image', file);
+    formData.append('watermark', wmInput.value);
+    formData.append('quality', qualityEl.value);
+
+    submitBtn.disabled = true;
+    setStatus('Загрузка и обработка…');
+
+    try {
+      const response = await fetch('/api/images', { method: 'POST', body: formData });
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        showError(data.error || ('Ошибка сервера: HTTP ' + response.status));
+        setStatus('');
+        return;
+      }
+
+      setStatus(`Готово: ${formatBytes(data.originalSize)} → ${formatBytes(data.fullSize)} (${formatSavings(data.savings)})`);
+      form.reset();
+      qualityOut.textContent = qualityEl.value;
+      await loadGallery();
+    } catch (err) {
+      showError('Сетевая ошибка: ' + err.message);
+      setStatus('');
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+
+  function metaRow(label, value) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const left = document.createElement('span');
+    left.textContent = label;
+    const right = document.createElement('span');
+    right.textContent = value;
+    row.append(left, right);
+    return row;
+  }
+
+  function renderCard(item) {
+    const card = document.createElement('article');
+    card.className = 'card';
+
+    const thumbLink = document.createElement('a');
+    thumbLink.href = item.fullUrl;
+    thumbLink.target = '_blank';
+    thumbLink.rel = 'noopener';
+    const img = document.createElement('img');
+    img.src = item.thumbUrl;
+    img.alt = 'Превью ' + item.id;
+    img.loading = 'lazy';
+    img.width = 300;
+    img.height = 200;
+    thumbLink.appendChild(img);
+    card.appendChild(thumbLink);
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.append(
+      metaRow('Формат', String(item.format || '—').toUpperCase()),
+      metaRow('Вес', formatBytes(item.originalSize) + ' → ' + formatBytes(item.fullSize)),
+      metaRow('Экономия', formatSavings(item.savings)),
+      metaRow('Размер', item.width + '×' + item.height),
+      metaRow('Водяной знак', item.watermark || '—')
+    );
+    card.appendChild(meta);
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+
+    const openLink = document.createElement('a');
+    openLink.href = item.fullUrl;
+    openLink.target = '_blank';
+    openLink.rel = 'noopener';
+    openLink.textContent = 'Полная версия';
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.textContent = 'Удалить';
+    delBtn.addEventListener('click', () => deleteItem(item.id, delBtn));
+
+    actions.append(openLink, delBtn);
+    card.appendChild(actions);
+
+    return card;
+  }
+
+  function renderGallery(items) {
+    galleryEl.textContent = '';
+    if (!Array.isArray(items) || items.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = 'Пока ничего не загружено.';
+      galleryEl.appendChild(empty);
+      return;
+    }
+    const fragment = document.createDocumentFragment();
+    items.forEach((item) => fragment.appendChild(renderCard(item)));
+    galleryEl.appendChild(fragment);
+  }
+
+  async function loadGallery() {
+    try {
+      const response = await fetch('/api/images');
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      renderGallery(await response.json());
+    } catch (err) {
+      showError('Не удалось загрузить галерею: ' + err.message);
+    }
+  }
+
+  async function deleteItem(id, button) {
+    button.disabled = true;
+    clearError();
+    try {
+      const response = await fetch('/api/images/' + encodeURIComponent(id), { method: 'DELETE' });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        showError(data.error || ('Ошибка удаления: HTTP ' + response.status));
+        button.disabled = false;
+        return;
+      }
+      await loadGallery();
+    } catch (err) {
+      showError('Сетевая ошибка: ' + err.message);
+      button.disabled = false;
+    }
+  }
+
+  loadGallery();
+})();
+</script>
+</body>
+</html>
