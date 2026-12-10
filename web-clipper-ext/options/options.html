@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Настройки Web Clipper</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; font-size: 14px; padding: 12px; min-width: 320px; }
+    label { display: block; margin: 12px 0 4px; }
+    .row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+    .row label { margin: 0; }
+    input[type="number"] { width: 80px; }
+    button { margin-top: 16px; padding: 6px 14px; cursor: pointer; }
+    #status { margin-left: 10px; color: #1e6b36; }
+    #status.error { color: #a12622; }
+  </style>
+</head>
+<body>
+  <h2>Настройки</h2>
+  <form id="form">
+    <label for="badgeColor">Цвет фона бейджа</label>
+    <input id="badgeColor" type="color">
+
+    <label for="maxItems">Максимум хранимых записей (10–200)</label>
+    <input id="maxItems" type="number" min="10" max="200" step="1">
+
+    <div class="row">
+      <input id="autoMarkRead" type="checkbox">
+      <label for="autoMarkRead">Автоматически отмечать запись прочитанной при переходе по ссылке</label>
+    </div>
+
+    <button type="submit">Сохранить</button>
+    <span id="status"></span>
+  </form>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
