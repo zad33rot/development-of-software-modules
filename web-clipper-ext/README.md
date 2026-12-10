@@ -22,5 +22,4 @@ utils/storage.js
 popup/{popup.html,popup.css,popup.js}
 options/{options.html,options.js}
 icons/icon.png
-docs/            # сюда положить скриншоты
 ```
