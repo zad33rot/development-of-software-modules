@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Page Lens</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>Page Lens</h1>
+  <p id="status" class="status" hidden></p>
+
+  <section id="inspector">
+    <h2>Статистика страницы</h2>
+    <p id="pageTitle" class="page-title"></p>
+    <dl class="stats">
+      <dt>Слов</dt><dd id="wordCount">-</dd>
+      <dt>Время чтения, мин</dt><dd id="readingTimeMin">-</dd>
+      <dt>Заголовки H1-H3</dt><dd id="headingsCount">-</dd>
+      <dt>Ссылки (внешних)</dt><dd id="linksCount">-</dd>
+      <dt>Картинки без alt</dt><dd id="imagesWithoutAlt">-</dd>
+    </dl>
+
+    <div class="controls">
+      <button id="toggleWidget" type="button">Скрыть виджет на странице</button>
+      <button id="toggleHeadings" type="button" aria-pressed="false">Подсветить заголовки</button>
+      <button id="toggleImages" type="button" aria-pressed="false">Подсветить img без alt</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Заметки по доменам</h2>
+    <ul id="notesList" class="notes"></ul>
+    <p id="notesEmpty" class="muted" hidden>Сохранённых заметок пока нет.</p>
+  </section>
+
+  <script src="popup.js"></script>
+</body>
+</html>
