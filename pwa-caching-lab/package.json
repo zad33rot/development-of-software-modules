@@ -1,0 +1,23 @@
+{
+  "name": "pwa-caching-lab",
+  "version": "1.0.0",
+  "description": "Практическая работа №4.6 - PWA, веб-манифест, Service Worker и стратегии кэширования",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "icons": "node scripts/generate-icons.js"
+  },
+  "license": "ISC",
+  "directories": {
+    "doc": "docs"
+  },
+  "keywords": [],
+  "author": "",
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
