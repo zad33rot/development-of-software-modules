@@ -1,0 +1,17 @@
+body { font-family: Arial, sans-serif; max-width: 760px; margin: 0 auto; padding: 16px; color: #222; }
+header { border-bottom: 1px solid #ddd; margin-bottom: 16px; }
+.status-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 12px; }
+.net { padding: 2px 10px; border-radius: 12px; color: #fff; font-size: 14px; }
+.net.online { background: #2e9e4f; }
+.net.offline { background: #c0392b; }
+#task-form { display: flex; gap: 8px; margin-bottom: 16px; }
+#task-title { flex: 1; padding: 6px; }
+#task-list, #log { list-style: none; padding: 0; }
+#task-list li { display: flex; align-items: center; gap: 10px; padding: 8px; border-bottom: 1px solid #eee; }
+#task-list li.done .title { text-decoration: line-through; color: #888; }
+.title { flex: 1; }
+.priority { font-size: 12px; color: #555; }
+.badge { padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+.badge.synced { background: #d5f1de; color: #1c6b36; }
+.badge.pending { background: #ffe9b8; color: #8a5a00; }
+#log li { font-size: 13px; color: #444; padding: 2px 0; }
